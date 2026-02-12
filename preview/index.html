@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Civic Atlas - Government Directory</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --bg-primary: #faf8f5;
+            --bg-secondary: #ffffff;
+            --text-primary: #1a1a1a;
+            --text-secondary: #666666;
+            --accent: #c41e3a;
+            --accent-light: #e84c3d;
+            --border: #e0ddd8;
+            --shadow: rgba(0, 0, 0, 0.08);
+        }
+        
+        body {
+            font-family: 'Crimson Pro', serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        /* Header */
+        header {
+            background: var(--bg-secondary);
+            border-bottom: 2px solid var(--border);
+            padding: 1.5rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px var(--shadow);
+        }
+        
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            text-decoration: none;
+            font-family: 'IBM Plex Mono', monospace;
+            letter-spacing: -0.02em;
+        }
+        
+        .logo span {
+            color: var(--accent);
+        }
+        
+        nav {
+            display: flex;
+            gap: 2rem;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.875rem;
+        }
+        
+        nav a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        nav a:hover {
+            color: var(--accent);
+        }
+        
+        /* Hero */
+        .hero {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 4rem 2rem 3rem;
+        }
+        
+        .hero h1 {
+            font-size: 4rem;
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 1rem;
+            letter-spacing: -0.02em;
+        }
+        
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin-bottom: 2rem;
+        }
+        
+        /* Search */
+        .search-container {
+            max-width: 700px;
+            margin-bottom: 3rem;
+        }
+        
+        .search-box {
+            position: relative;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 1rem 3rem 1rem 1.5rem;
+            font-size: 1.125rem;
+            font-family: 'Crimson Pro', serif;
+            border: 2px solid var(--border);
+            background: var(--bg-secondary);
+            border-radius: 0;
+            transition: all 0.2s;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+        
+        .search-icon {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+        
+        .search-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border);
+            border-top: none;
+            max-height: 400px;
+            overflow-y: auto;
+            display: none;
+            box-shadow: 0 8px 16px var(--shadow);
+        }
+        
+        .search-results.active {
+            display: block;
+        }
+        
+        .result-item {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        
+        .result-item:hover {
+            background: var(--bg-primary);
+        }
+        
+        .result-item:last-child {
+            border-bottom: none;
+        }
+        
+        .result-title {
+            font-weight: 600;
+            font-size: 1.125rem;
+            margin-bottom: 0.25rem;
+        }
+        
+        .result-meta {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            font-family: 'IBM Plex Mono', monospace;
+        }
+        
+        /* Main Content */
+        .content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem 4rem;
+        }
+        
+        .section-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid var(--border);
+        }
+        
+        /* Country Grid */
+        .country-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 4rem;
+        }
+        
+        .country-card {
+            background: var(--bg-secondary);
+            border: 2px solid var(--border);
+            padding: 2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .country-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--accent);
+            transform: scaleY(0);
+            transition: transform 0.3s;
+        }
+        
+        .country-card:hover {
+            border-color: var(--accent);
+            box-shadow: 0 8px 24px var(--shadow);
+            transform: translateY(-2px);
+        }
+        
+        .country-card:hover::before {
+            transform: scaleY(1);
+        }
+        
+        .country-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        
+        .country-meta {
+            font-size: 0.875rem;
+            font-family: 'IBM Plex Mono', monospace;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+        
+        .country-stats {
+            display: flex;
+            gap: 1.5rem;
+            font-size: 0.875rem;
+        }
+        
+        .stat {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .stat-value {
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: var(--accent);
+        }
+        
+        .stat-label {
+            color: var(--text-secondary);
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        /* Role Hierarchy */
+        .hierarchy {
+            background: var(--bg-secondary);
+            border: 2px solid var(--border);
+            padding: 2rem;
+        }
+        
+        .role-item {
+            padding: 1.25rem;
+            border-left: 3px solid var(--border);
+            margin-left: 1rem;
+            margin-bottom: 1rem;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        
+        .role-item:hover {
+            border-left-color: var(--accent);
+            background: var(--bg-primary);
+        }
+        
+        .role-item.level-0 {
+            margin-left: 0;
+            border-left-width: 4px;
+        }
+        
+        .role-item.level-1 {
+            margin-left: 2rem;
+        }
+        
+        .role-item.level-2 {
+            margin-left: 4rem;
+        }
+        
+        .role-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .current-holder {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 0.75rem;
+        }
+        
+        .holder-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--border);
+        }
+        
+        .holder-info {
+            flex: 1;
+        }
+        
+        .holder-name {
+            font-weight: 600;
+            color: var(--accent);
+            display: block;
+        }
+        
+        .holder-party {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            font-family: 'IBM Plex Mono', monospace;
+        }
+        
+        .tenure {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            font-family: 'IBM Plex Mono', monospace;
+        }
+        
+        /* Profile Header */
+        .profile-header {
+            display: flex;
+            gap: 2rem;
+            align-items: flex-start;
+            margin-bottom: 2rem;
+        }
+        
+        .profile-image {
+            width: 140px;
+            height: 140px;
+            border-radius: 4px;
+            object-fit: cover;
+            border: 3px solid white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .profile-header-text h2 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .profile-header-text p {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        /* Additional Info Cards */
+        .info-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .info-card {
+            background: var(--bg-primary);
+            padding: 1.25rem;
+            border-left: 3px solid var(--accent);
+        }
+        
+        .info-card-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            font-family: 'IBM Plex Mono', monospace;
+            margin-bottom: 0.5rem;
+        }
+        
+        .info-card-value {
+            font-size: 1.125rem;
+            font-weight: 600;
+        }
+        
+        /* Contact Links */
+        .contact-links {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .contact-link {
+            padding: 0.5rem 1rem;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            text-decoration: none;
+            color: var(--text-primary);
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+        }
+        
+        .contact-link:hover {
+            border-color: var(--accent);
+            background: white;
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+        
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+        
+        .modal-content {
+            background: var(--bg-secondary);
+            max-width: 800px;
+            width: 100%;
+            border: 3px solid var(--accent);
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            background: var(--accent);
+            color: white;
+            padding: 2rem;
+            position: relative;
+        }
+        
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 2rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+        
+        .modal-body {
+            padding: 2rem;
+        }
+        
+        .profile-section {
+            margin-bottom: 2rem;
+        }
+        
+        .profile-section h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: 180px 1fr;
+            gap: 0.75rem 1.5rem;
+            font-size: 0.95rem;
+        }
+        
+        .info-label {
+            color: var(--text-secondary);
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.875rem;
+        }
+        
+        .info-value {
+            font-weight: 500;
+        }
+        
+        .timeline {
+            position: relative;
+            padding-left: 2rem;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--border);
+        }
+        
+        .timeline-item {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -2.375rem;
+            top: 0.25rem;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--accent);
+            border: 2px solid var(--bg-secondary);
+        }
+        
+        .timeline-date {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.25rem;
+        }
+        
+        .timeline-title {
+            font-weight: 600;
+            font-size: 1.125rem;
+        }
+        
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid var(--border);
+        }
+        
+        .tab {
+            padding: 0.75rem 1.5rem;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-secondary);
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+            transition: all 0.2s;
+        }
+        
+        .tab:hover {
+            color: var(--text-primary);
+        }
+        
+        .tab.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .country-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .info-grid {
+                grid-template-columns: 1fr;
+                gap: 0.5rem;
+            }
+            
+            nav {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <a href="#" class="logo">CIVIC<span>ATLAS</span></a>
+            <nav>
+                <a href="#countries">Countries</a>
+                <a href="#organizations">Organizations</a>
+                <a href="#compare">Compare</a>
+                <a href="#about">About</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="hero">
+        <h1>Government<br>Officials Directory</h1>
+        <p>Role-centric, automatically updated directory of government and institutional officials worldwide.</p>
+        
+        <div class="search-container">
+            <div class="search-box">
+                <input 
+                    type="text" 
+                    class="search-input" 
+                    placeholder="Search for roles or people..."
+                    id="searchInput"
+                >
+                <span class="search-icon">⌕</span>
+                <div class="search-results" id="searchResults"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="content">
+        <div class="tabs">
+            <button class="tab active" data-tab="countries">Countries</button>
+            <button class="tab" data-tab="organizations">International</button>
+            <button class="tab" data-tab="hierarchy">India Executive</button>
+        </div>
+        
+        <div class="tab-content active" id="countries">
+            <h2 class="section-title">Browse by Country</h2>
+            <div class="country-grid" id="countryGrid"></div>
+        </div>
+        
+        <div class="tab-content" id="organizations">
+            <h2 class="section-title">International Organizations</h2>
+            <div class="country-grid" id="orgGrid"></div>
+        </div>
+        
+        <div class="tab-content" id="hierarchy">
+            <h2 class="section-title">India — Executive Branch</h2>
+            <div class="hierarchy" id="hierarchyView"></div>
+        </div>
+    </div>
+
+    <div class="modal" id="personModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button class="modal-close" onclick="closeModal()">×</button>
+                <div class="profile-header">
+                    <img id="modalImage" src="" alt="" class="profile-image" />
+                    <div class="profile-header-text">
+                        <h2 id="modalName"></h2>
+                        <p id="modalCurrentRole"></p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div class="info-cards" id="modalCards"></div>
+                
+                <div class="profile-section">
+                    <h3>Personal & Professional Details</h3>
+                    <div class="info-grid" id="modalInfo"></div>
+                </div>
+                
+                <div class="profile-section" id="contactSection">
+                    <h3>Official Links</h3>
+                    <div class="contact-links" id="modalContacts"></div>
+                </div>
+                
+                <div class="profile-section">
+                    <h3>Career Timeline</h3>
+                    <div class="timeline" id="modalTimeline"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample Data
+        const data = {
+            countries: [
+                {
+                    id: 1,
+                    code: 'IND',
+                    name: 'India',
+                    capital: 'New Delhi',
+                    region: 'Asia',
+                    roles: 1247,
+                    states: 36,
+                    officials: 1180
+                },
+                {
+                    id: 2,
+                    code: 'USA',
+                    name: 'United States',
+                    capital: 'Washington, D.C.',
+                    region: 'Americas',
+                    roles: 892,
+                    states: 50,
+                    officials: 845
+                },
+                {
+                    id: 3,
+                    code: 'GBR',
+                    name: 'United Kingdom',
+                    capital: 'London',
+                    region: 'Europe',
+                    roles: 456,
+                    states: 4,
+                    officials: 423
+                },
+                {
+                    id: 4,
+                    code: 'CHN',
+                    name: 'China',
+                    capital: 'Beijing',
+                    region: 'Asia',
+                    roles: 678,
+                    states: 34,
+                    officials: 634
+                }
+            ],
+            organizations: [
+                {
+                    id: 1,
+                    code: 'WHO',
+                    name: 'World Health Organization',
+                    type: 'UN Agency',
+                    headquarters: 'Geneva',
+                    roles: 12,
+                    officials: 12
+                },
+                {
+                    id: 2,
+                    code: 'UN',
+                    name: 'United Nations',
+                    type: 'International Org',
+                    headquarters: 'New York',
+                    roles: 45,
+                    officials: 43
+                },
+                {
+                    id: 3,
+                    code: 'IMF',
+                    name: 'International Monetary Fund',
+                    type: 'Financial Institution',
+                    headquarters: 'Washington, D.C.',
+                    roles: 18,
+                    officials: 18
+                }
+            ],
+            indiaExecutive: [
+                {
+                    level: 0,
+                    title: 'President of India',
+                    holder: 'Droupadi Murmu',
+                    party: 'Bharatiya Janata Party',
+                    since: '2022-07-25',
+                    imageUrl: 'https://ui-avatars.com/api/?name=Droupadi+Murmu&size=400&background=c41e3a&color=fff&bold=true',
+                    bio: {
+                        dob: '1958-06-20',
+                        age: 66,
+                        birthplace: 'Uparbeda, Mayurbhanj, Odisha',
+                        education: 'BA, Ramadevi Women\'s College, Bhubaneswar',
+                        nationality: 'Indian',
+                        constituency: 'N/A (Elected by Electoral College)',
+                        termEndDate: '2027-07-25',
+                        appointedBy: 'Electoral College (MPs and MLAs)',
+                        residence: 'Rashtrapati Bhavan, New Delhi',
+                        website: 'https://presidentofindia.gov.in',
+                        twitter: '@rashtrapatibhvn'
+                    },
+                    history: [
+                        { role: 'President of India', start: '2022-07-25', end: null, location: 'New Delhi' },
+                        { role: 'Governor of Jharkhand', start: '2015-05-18', end: '2021-07-12', location: 'Ranchi' },
+                        { role: 'Member of Legislative Assembly', start: '2000', end: '2009', location: 'Odisha' }
+                    ]
+                },
+                {
+                    level: 0,
+                    title: 'Vice President of India',
+                    holder: 'Jagdeep Dhankhar',
+                    party: 'Bharatiya Janata Party',
+                    since: '2022-08-11',
+                    imageUrl: 'https://ui-avatars.com/api/?name=Jagdeep+Dhankhar&size=400&background=2C3E50&color=fff&bold=true',
+                    bio: {
+                        dob: '1951-05-18',
+                        age: 73,
+                        birthplace: 'Kithana, Jhunjhunu, Rajasthan',
+                        education: 'LLB, University of Rajasthan; LLM',
+                        nationality: 'Indian',
+                        constituency: 'N/A (Elected by MPs)',
+                        termEndDate: '2027-08-11',
+                        appointedBy: 'Electoral College (MPs only)',
+                        residence: '6 Maulana Azad Road, New Delhi',
+                        profession: 'Lawyer, Politician',
+                        website: 'https://vicepresidentofindia.gov.in'
+                    },
+                    history: [
+                        { role: 'Vice President of India', start: '2022-08-11', end: null, location: 'New Delhi' },
+                        { role: 'Governor of West Bengal', start: '2019-07-30', end: '2022-08-11', location: 'Kolkata' },
+                        { role: 'Member of Parliament (Rajya Sabha)', start: '1989', end: '1991', location: 'Rajasthan' }
+                    ]
+                },
+                {
+                    level: 1,
+                    title: 'Prime Minister',
+                    holder: 'Narendra Modi',
+                    party: 'Bharatiya Janata Party',
+                    since: '2014-05-26',
+                    imageUrl: 'https://ui-avatars.com/api/?name=Narendra+Modi&size=400&background=FF6B35&color=fff&bold=true',
+                    bio: {
+                        dob: '1950-09-17',
+                        age: 74,
+                        birthplace: 'Vadnagar, Mehsana, Gujarat',
+                        education: 'MA in Political Science, Gujarat University',
+                        nationality: 'Indian',
+                        constituency: 'Varanasi, Uttar Pradesh',
+                        termEndDate: '2029 (expected)',
+                        appointedBy: 'President of India',
+                        residence: '7 Lok Kalyan Marg, New Delhi',
+                        website: 'https://www.pmindia.gov.in',
+                        twitter: '@narendramodi'
+                    },
+                    history: [
+                        { role: 'Prime Minister of India', start: '2014-05-26', end: null, location: 'New Delhi' },
+                        { role: 'Chief Minister of Gujarat', start: '2001-10-07', end: '2014-05-22', location: 'Gandhinagar' },
+                        { role: 'Member of Legislative Assembly', start: '2001', end: '2014', location: 'Gujarat' }
+                    ]
+                },
+                {
+                    level: 2,
+                    title: 'Minister of Home Affairs',
+                    holder: 'Amit Shah',
+                    party: 'Bharatiya Janata Party',
+                    since: '2019-05-31',
+                    imageUrl: 'https://ui-avatars.com/api/?name=Amit+Shah&size=400&background=16A085&color=fff&bold=true',
+                    bio: {
+                        dob: '1964-10-22',
+                        age: 60,
+                        birthplace: 'Mumbai, Maharashtra',
+                        education: 'BCom, CU Shah Commerce College, Ahmedabad',
+                        nationality: 'Indian',
+                        constituency: 'Gandhinagar, Gujarat',
+                        appointedBy: 'Prime Minister Narendra Modi',
+                        residence: 'North Block, New Delhi',
+                        website: 'https://mha.gov.in',
+                        additionalRole: 'Minister of Cooperation'
+                    },
+                    history: [
+                        { role: 'Minister of Home Affairs', start: '2019-05-31', end: null, location: 'New Delhi' },
+                        { role: 'President of Bharatiya Janata Party', start: '2014-07-09', end: '2020-01-20', location: 'New Delhi' },
+                        { role: 'Chief Minister of Gujarat', start: '2014-05-22', end: '2014-08-05', location: 'Gandhinagar' }
+                    ]
+                },
+                {
+                    level: 2,
+                    title: 'Minister of Finance',
+                    holder: 'Nirmala Sitharaman',
+                    party: 'Bharatiya Janata Party',
+                    since: '2019-05-31',
+                    imageUrl: 'https://ui-avatars.com/api/?name=Nirmala+Sitharaman&size=400&background=8E44AD&color=fff&bold=true',
+                    bio: {
+                        dob: '1959-08-18',
+                        age: 65,
+                        birthplace: 'Madurai, Tamil Nadu',
+                        education: 'MA in Economics, JNU; MPhil in Economics',
+                        nationality: 'Indian',
+                        constituency: 'Rajya Sabha (Karnataka)',
+                        appointedBy: 'Prime Minister Narendra Modi',
+                        residence: 'North Block, New Delhi',
+                        website: 'https://finmin.nic.in',
+                        additionalRole: 'Minister of Corporate Affairs',
+                        note: 'First full-time female Finance Minister of India'
+                    },
+                    history: [
+                        { role: 'Minister of Finance', start: '2019-05-31', end: null, location: 'New Delhi' },
+                        { role: 'Minister of Defence', start: '2017-09-03', end: '2019-05-31', location: 'New Delhi' },
+                        { role: 'Minister of State for Commerce', start: '2014-05-27', end: '2017-09-03', location: 'New Delhi' }
+                    ]
+                },
+                {
+                    level: 2,
+                    title: 'Minister of External Affairs',
+                    holder: 'Subrahmanyam Jaishankar',
+                    party: 'Bharatiya Janata Party',
+                    since: '2019-05-31',
+                    imageUrl: 'https://ui-avatars.com/api/?name=S+Jaishankar&size=400&background=2980B9&color=fff&bold=true',
+                    bio: {
+                        dob: '1955-01-09',
+                        age: 69,
+                        birthplace: 'New Delhi',
+                        education: 'BA, St. Stephen\'s College; MA, JNU; PhD in International Relations',
+                        nationality: 'Indian',
+                        constituency: 'Rajya Sabha (Gujarat)',
+                        appointedBy: 'Prime Minister Narendra Modi',
+                        residence: 'South Block, New Delhi',
+                        website: 'https://mea.gov.in',
+                        profession: 'Diplomat (retired), Politician',
+                        languages: 'English, Hindi, Tamil, Russian, Hungarian, Japanese'
+                    },
+                    history: [
+                        { role: 'Minister of External Affairs', start: '2019-05-31', end: null, location: 'New Delhi' },
+                        { role: 'Foreign Secretary of India', start: '2015-01-29', end: '2018-01-28', location: 'New Delhi' },
+                        { role: 'Ambassador to United States', start: '2013-12-19', end: '2015-01-08', location: 'Washington, D.C.' },
+                        { role: 'Ambassador to China', start: '2009-01-10', end: '2013-08-05', location: 'Beijing' }
+                    ]
+                },
+                {
+                    level: 2,
+                    title: 'Minister of Defence',
+                    holder: 'Rajnath Singh',
+                    party: 'Bharatiya Janata Party',
+                    since: '2019-05-31',
+                    imageUrl: 'https://ui-avatars.com/api/?name=Rajnath+Singh&size=400&background=27AE60&color=fff&bold=true',
+                    bio: {
+                        dob: '1951-07-10',
+                        age: 73,
+                        birthplace: 'Bhabhaura, Chandauli, Uttar Pradesh',
+                        education: 'MA in Physics, Gorakhpur University',
+                        nationality: 'Indian',
+                        constituency: 'Lucknow, Uttar Pradesh',
+                        appointedBy: 'Prime Minister Narendra Modi',
+                        residence: 'South Block, New Delhi',
+                        website: 'https://mod.gov.in',
+                        additionalRole: 'Deputy Leader, BJP Parliamentary Party'
+                    },
+                    history: [
+                        { role: 'Minister of Defence', start: '2019-05-31', end: null, location: 'New Delhi' },
+                        { role: 'Minister of Home Affairs', start: '2014-05-26', end: '2019-05-31', location: 'New Delhi' },
+                        { role: 'Chief Minister of Uttar Pradesh', start: '2000-10-28', end: '2002-03-08', location: 'Lucknow' },
+                        { role: 'President of Bharatiya Janata Party', start: '2013-01-23', end: '2014-07-05', location: 'New Delhi' }
+                    ]
+                }
+            ],
+            searchData: []
+        };
+
+        // Build search index
+        data.indiaExecutive.forEach(role => {
+            data.searchData.push({
+                type: 'person',
+                name: role.holder,
+                role: role.title,
+                context: 'India',
+                data: role
+            });
+            data.searchData.push({
+                type: 'role',
+                name: role.title,
+                holder: role.holder,
+                context: 'India',
+                data: role
+            });
+        });
+
+        // Render country grid
+        function renderCountries() {
+            const grid = document.getElementById('countryGrid');
+            grid.innerHTML = data.countries.map(country => `
+                <div class="country-card">
+                    <div class="country-name">${country.name}</div>
+                    <div class="country-meta">${country.region} • ${country.capital}</div>
+                    <div class="country-stats">
+                        <div class="stat">
+                            <span class="stat-value">${country.roles}</span>
+                            <span class="stat-label">Roles</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-value">${country.states}</span>
+                            <span class="stat-label">States</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-value">${country.officials}</span>
+                            <span class="stat-label">Officials</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Render organizations
+        function renderOrganizations() {
+            const grid = document.getElementById('orgGrid');
+            grid.innerHTML = data.organizations.map(org => `
+                <div class="country-card">
+                    <div class="country-name">${org.name}</div>
+                    <div class="country-meta">${org.type} • ${org.headquarters}</div>
+                    <div class="country-stats">
+                        <div class="stat">
+                            <span class="stat-value">${org.roles}</span>
+                            <span class="stat-label">Roles</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-value">${org.officials}</span>
+                            <span class="stat-label">Officials</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Render hierarchy
+        function renderHierarchy() {
+            const view = document.getElementById('hierarchyView');
+            view.innerHTML = data.indiaExecutive.map(role => {
+                const tenure = calculateTenure(role.since);
+                return `
+                    <div class="role-item level-${role.level}" onclick='showPersonModal(${JSON.stringify(role).replace(/'/g, "&#39;")})'>
+                        <div class="role-title">${role.title}</div>
+                        <div class="current-holder">
+                            <img src="${role.imageUrl}" alt="${role.holder}" class="holder-avatar" />
+                            <div class="holder-info">
+                                <span class="holder-name">${role.holder}</span>
+                                <span class="holder-party">${role.party}</span>
+                            </div>
+                        </div>
+                        <div class="tenure">In office since ${formatDate(role.since)} (${tenure})</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Search functionality
+        const searchInput = document.getElementById('searchInput');
+        const searchResults = document.getElementById('searchResults');
+
+        searchInput.addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            
+            if (query.length < 2) {
+                searchResults.classList.remove('active');
+                return;
+            }
+
+            const results = data.searchData.filter(item => 
+                item.name.toLowerCase().includes(query)
+            ).slice(0, 8);
+
+            if (results.length > 0) {
+                searchResults.innerHTML = results.map(result => `
+                    <div class="result-item" onclick='handleResultClick(${JSON.stringify(result)})'>
+                        <div class="result-title">${result.name}</div>
+                        <div class="result-meta">${result.type === 'person' ? result.role : 'Current: ' + result.holder} • ${result.context}</div>
+                    </div>
+                `).join('');
+                searchResults.classList.add('active');
+            } else {
+                searchResults.classList.remove('active');
+            }
+        });
+
+        function handleResultClick(result) {
+            searchResults.classList.remove('active');
+            searchInput.value = '';
+            if (result.data) {
+                showPersonModal(result.data);
+            }
+        }
+
+        // Modal
+        function showPersonModal(role) {
+            const modal = document.getElementById('personModal');
+            const tenure = calculateTenure(role.since);
+            
+            // Set header
+            document.getElementById('modalImage').src = role.imageUrl;
+            document.getElementById('modalImage').alt = role.holder;
+            document.getElementById('modalName').textContent = role.holder;
+            document.getElementById('modalCurrentRole').textContent = role.title + ' • Since ' + formatDate(role.since);
+            
+            // Info cards
+            const cards = [];
+            cards.push(`
+                <div class="info-card">
+                    <div class="info-card-label">Age</div>
+                    <div class="info-card-value">${role.bio.age} years</div>
+                </div>
+            `);
+            cards.push(`
+                <div class="info-card">
+                    <div class="info-card-label">Current Tenure</div>
+                    <div class="info-card-value">${tenure}</div>
+                </div>
+            `);
+            if (role.bio.constituency) {
+                cards.push(`
+                    <div class="info-card">
+                        <div class="info-card-label">Constituency</div>
+                        <div class="info-card-value">${role.bio.constituency}</div>
+                    </div>
+                `);
+            }
+            if (role.bio.termEndDate) {
+                cards.push(`
+                    <div class="info-card">
+                        <div class="info-card-label">Term Ends</div>
+                        <div class="info-card-value">${role.bio.termEndDate}</div>
+                    </div>
+                `);
+            }
+            document.getElementById('modalCards').innerHTML = cards.join('');
+            
+            // Detailed info
+            const infoRows = [];
+            infoRows.push(`<span class="info-label">Date of Birth</span><span class="info-value">${formatDate(role.bio.dob)} (${role.bio.age} years)</span>`);
+            infoRows.push(`<span class="info-label">Place of Birth</span><span class="info-value">${role.bio.birthplace}</span>`);
+            infoRows.push(`<span class="info-label">Political Party</span><span class="info-value">${role.party}</span>`);
+            infoRows.push(`<span class="info-label">Education</span><span class="info-value">${role.bio.education}</span>`);
+            infoRows.push(`<span class="info-label">Nationality</span><span class="info-value">${role.bio.nationality}</span>`);
+            
+            if (role.bio.appointedBy) {
+                infoRows.push(`<span class="info-label">Appointed By</span><span class="info-value">${role.bio.appointedBy}</span>`);
+            }
+            if (role.bio.residence) {
+                infoRows.push(`<span class="info-label">Official Residence</span><span class="info-value">${role.bio.residence}</span>`);
+            }
+            if (role.bio.profession) {
+                infoRows.push(`<span class="info-label">Profession</span><span class="info-value">${role.bio.profession}</span>`);
+            }
+            if (role.bio.additionalRole) {
+                infoRows.push(`<span class="info-label">Additional Role</span><span class="info-value">${role.bio.additionalRole}</span>`);
+            }
+            if (role.bio.languages) {
+                infoRows.push(`<span class="info-label">Languages</span><span class="info-value">${role.bio.languages}</span>`);
+            }
+            if (role.bio.note) {
+                infoRows.push(`<span class="info-label">Notable</span><span class="info-value">${role.bio.note}</span>`);
+            }
+            
+            document.getElementById('modalInfo').innerHTML = infoRows.join('');
+            
+            // Contact links
+            const contacts = [];
+            if (role.bio.website) {
+                contacts.push(`<a href="${role.bio.website}" target="_blank" class="contact-link">🌐 Official Website</a>`);
+            }
+            if (role.bio.twitter) {
+                contacts.push(`<a href="https://twitter.com/${role.bio.twitter.replace('@', '')}" target="_blank" class="contact-link">🐦 Twitter ${role.bio.twitter}</a>`);
+            }
+            contacts.push(`<a href="https://en.wikipedia.org/wiki/${encodeURIComponent(role.holder)}" target="_blank" class="contact-link">📖 Wikipedia</a>`);
+            
+            if (contacts.length > 0) {
+                document.getElementById('modalContacts').innerHTML = contacts.join('');
+                document.getElementById('contactSection').style.display = 'block';
+            } else {
+                document.getElementById('contactSection').style.display = 'none';
+            }
+            
+            // Timeline
+            document.getElementById('modalTimeline').innerHTML = role.history.map(h => `
+                <div class="timeline-item">
+                    <div class="timeline-date">${formatDate(h.start)} - ${h.end ? formatDate(h.end) : 'Present'}${h.location ? ' • ' + h.location : ''}</div>
+                    <div class="timeline-title">${h.role}</div>
+                </div>
+            `).join('');
+            
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('personModal').classList.remove('active');
+        }
+
+        // Tab switching
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const targetTab = tab.dataset.tab;
+                
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                tab.classList.add('active');
+                document.getElementById(targetTab).classList.add('active');
+            });
+        });
+
+        // Utility functions
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+        }
+
+        function calculateTenure(startDate) {
+            const start = new Date(startDate);
+            const now = new Date();
+            const years = Math.floor((now - start) / (365.25 * 24 * 60 * 60 * 1000));
+            const months = Math.floor(((now - start) % (365.25 * 24 * 60 * 60 * 1000)) / (30.44 * 24 * 60 * 60 * 1000));
+            
+            if (years > 0) {
+                return `${years} year${years !== 1 ? 's' : ''}, ${months} month${months !== 1 ? 's' : ''}`;
+            } else {
+                return `${months} month${months !== 1 ? 's' : ''}`;
+            }
+        }
+
+        // Close modal on outside click
+        document.getElementById('personModal').addEventListener('click', (e) => {
+            if (e.target.id === 'personModal') {
+                closeModal();
+            }
+        });
+
+        // Initialize
+        renderCountries();
+        renderOrganizations();
+        renderHierarchy();
+    </script>
+</body>
+</html>
